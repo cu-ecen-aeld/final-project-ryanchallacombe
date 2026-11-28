@@ -295,7 +295,7 @@ BR2_PACKAGE_MDN_SYSTEM=y
 ```
 - All of the above looks good. 
 
-- Initial build attempts failed to load ased_client onto the image. Failed with and error. 
+- Initial build attempts failed to load ased_client onto the image. Failed with an error. 
     It turns out that the aesd_client binary compiled for the VM was tracked by git. 
     So, when Buildroot pulled the code, headers, etc. from the repo it apparently pulled the compiled binary and tried to load that intto the RPI4 image.
     Make failed with 'nothing to do for 'all'' which makes sense now
@@ -314,3 +314,80 @@ BR2_PACKAGE_MDN_SYSTEM=y
 - added start/stop script to the package .mk file
 - went into the rootfs overlay and set the S40network file to be executable.
 /home/ryan/projects/final-project-ryanchallacombe/base_external/rootfs_overlay/etc/init.d
+
+### 11/14 - 11/28/2026
+## integrated NTP with chrony
+This was challenging. Initially it failed. Came to find out that the rpi was connected to wifi, but in the (static ip) interfaces file i had not given it a gateway, i.e. a way to reach the internet. To troubleshoot I changed to a DHCP configuration. This worked. After some research I realized that with the static configuration with a gateway, there was not a file to specify a DNS. With the DHCP configuration, it was at `/etc/resolv.conf` but that file didn't exist with the static configuration. So i copied the file from the DHCP config and put it at the same location in the rootfs overlay. 
+
+## Pico power
+With the pico plugged in to a USB charger at the outlet above the dryer, I saw the pico disconnect intermittently when the dryer would shut off. I suspect some EMI was causing a blip on the pico power, causing a reset. I switched to a USB power bank with a short cable to resolve the issue. The bank requires some minimum current to stay enabled, so I installed a dummy load on the pico's Vbus. Initially it was 100 ohms, but this would still shutdown. 68 ohms worked well and appears to keep the battery bank on indefinitely. 
+
+## Client software updates
+# Debounce
+Implemented redundant checks if the data indicates that the dryer's state should changed, i.e. from off to on or on to off. The debouncing software will recheck a number of times and has to receive the same result each team in order for the app to proceed with the state change. This effectively filters out shutting of the dryer door, throwing clothes into the dryer, etc. 
+
+# Subscriber file
+Implemented a file to hold phone numbers to text when sending notifications. 
+
+# Timestamp
+Implemented a timestamp to be sent with the text notifications. Integrated a timezone with buildroot config. So chrony will set the rpi time to UTC, then the timezone feature in linux adjusts the system time to local time. 
+
+# textbelt script location
+I implemented a default location in the code for the textbelt script. This is the location used when buildroot builds the app. It turns out that buildroot will overwrite CFLAGS, at least in my case it did. So I made the makefile for native compilation to define a different location when compiling for the native (VM) system. 
+
+## BR Config 11/28/2026
+This is probably the final configuration for this project. 
+```
+ryan@Ubuntu22:~/projects/final-project-ryanchallacombe$ cat ~/projects/final-project-ryanchallacombe/base_external/configs/aesd_raspberrypi4_64_defconfig 
+BR2_aarch64=y
+BR2_cortex_a72=y
+BR2_ARM_FPU_VFPV4=y
+BR2_CCACHE=y
+BR2_TOOLCHAIN_BUILDROOT_GLIBC=y
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_5_10=y
+BR2_TOOLCHAIN_BUILDROOT_CXX=y
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_MDEV=y
+BR2_TARGET_GENERIC_ROOT_PASSWD="HereGoesNothing"
+BR2_SYSTEM_DHCP="eth0"
+BR2_TARGET_TZ_INFO=y
+BR2_TARGET_LOCALTIME="America/Chicago"
+BR2_ROOTFS_OVERLAY="../base_external/rootfs_overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/raspberrypi4-64/post-build.sh"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="board/raspberrypi4-64/post-image.sh"
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="$(call github,raspberrypi,linux,0b54dbda3cca2beb51e236a25738784e90853b64)/linux-0b54dbda3cca2beb51e236a25738784e90853b64.tar.gz"
+BR2_LINUX_KERNEL_DEFCONFIG="bcm2711"
+BR2_LINUX_KERNEL_DTS_SUPPORT=y
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="broadcom/bcm2711-rpi-4-b"
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+BR2_PACKAGE_BUSYBOX_SHOW_OTHERS=y
+BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI=y
+BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI_WIFI=y
+BR2_PACKAGE_RPI_FIRMWARE=y
+BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI4=y
+BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE="board/raspberrypi4-64/config_4_64bit.txt"
+BR2_PACKAGE_PYTHON3=y
+BR2_PACKAGE_PYTHON_SOCKETIO=y
+BR2_PACKAGE_OPENSSL=y
+BR2_PACKAGE_LIBCURL=y
+BR2_PACKAGE_LIBCURL_CURL=y
+BR2_PACKAGE_LIBEVENT=y
+BR2_PACKAGE_CHRONY=y
+BR2_PACKAGE_CHRONY_DEBUG_LOGGING=y
+BR2_PACKAGE_DROPBEAR=y
+BR2_PACKAGE_WIRELESS_TOOLS=y
+BR2_PACKAGE_WPA_SUPPLICANT=y
+BR2_PACKAGE_WPA_SUPPLICANT_AUTOSCAN=y
+BR2_PACKAGE_WPA_SUPPLICANT_PASSPHRASE=y
+BR2_PACKAGE_BASH=y
+BR2_PACKAGE_NANO=y
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="240M"
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_PACKAGE_HOST_DOSFSTOOLS=y
+BR2_PACKAGE_HOST_GENIMAGE=y
+BR2_PACKAGE_HOST_MTOOLS=y
+BR2_PACKAGE_MDN_SYSTEM=y
+```
