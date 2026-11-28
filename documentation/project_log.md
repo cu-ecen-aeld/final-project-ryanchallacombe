@@ -1,6 +1,6 @@
-## Activity Log
+# Activity Log
 
-### 8/21/2026
+## 8/21/2026
 - cloned git repo to windows
 - setup this file
 - cloned git repo to Ubuntu VM
@@ -9,16 +9,16 @@
     - installed opencv using quick install method detailed here: https://opencv-opencv.mintlify.app/installation#linux
 
 
-### 8/21-8/27/2026
+## 8/21-8/27/2026
 - research potential project ideas
 
-### 8/27/2026
-## repo setup on VM
+## 8/27/2026
+### repo setup on VM
 Start in `/home/ryan/projects/final-project-ryanchallacombe`
 Following the procedure here:
 https://github.com/cu-ecen-aeld/buildroot-assignments-base/wiki/Setting-up-Buildroot-for-Hardware-Builds
 
-# Step 1
+#### Step 1
 Run:
 ```
 git remote add buildroot-base https://github.com/cu-ecen-5013/buildroot-assignments-base.git
@@ -35,7 +35,7 @@ buildroot-base  https://github.com/cu-ecen-5013/buildroot-assignments-base.git (
 origin  git@github.com:cu-ecen-aeld/final-project-ryanchallacombe.git (fetch)
 origin  git@github.com:cu-ecen-aeld/final-project-ryanchallacombe.git (push)
 ```
-# Step 2
+#### Step 2
 reference: https://github.com/cu-ecen-aeld/buildroot-assignments-base/wiki/Raspberry-Pi-Hardware-Support
 ```
 ryan@Ubuntu22:~/projects/final-project-ryanchallacombe$ git fetch buildroot-base
@@ -50,7 +50,7 @@ Let's move the README.md file temporarily.
 
 Then I did an add / commit / push. 
 
-# Step 3
+#### Step 3
 - Modified the shared.sh file per this link: https://github.com/cu-ecen-aeld/rpi4_buildroot/blob/master/shared.sh
     as instructed at bottom of: https://github.com/cu-ecen-aeld/buildroot-assignments-base/wiki/Setting-up-Buildroot-for-Hardware-Builds
 - git add / commit / push
@@ -59,7 +59,7 @@ Then I did an add / commit / push.
 - ran build.sh
     appears to have completed successfully.... `onfiguration written to /home/ryan/projects/final-project-ryanchallacombe/buildroot/.config`
 - 
-# Step 4
+#### Step 4
 before anything, I note that the file here `base_external/configs/aesd_rpi_defconfig` still calls out the rpi3. Note sure when this will be updated.
 - Run `make menuconfig` from buildroot dir
     - enable compiler caching
@@ -143,7 +143,7 @@ tmpfs           776M  164K  775M   1% /run/user/1000
 ..Phew... I think we are ready for the first build attempt. 
 eh... no, let's save the VM state first, then build...
 
-# Step 5
+#### Step 5
 - Build took about 2 hours
 - the total `df -h` output for the main disk is `/dev/sda3        99G   49G   45G  52% /`
 - The is a file called `sdcard.img` in the location `/home/ryan/projects/final-project-ryanchallacombe/buildroot/output/images`
@@ -157,22 +157,22 @@ The image can be placed in there. In windows, use the shared folder location: `C
 
 Use the Rufus application to write it to the sd card. 
 
-### 8/28/2026
-## Testing first image
+## 8/28/2026
+### Testing first image
 Boots up to a shell. All in all it looks like good progress. 
 
 Issues: 
 - ip addr shows no wlan connection
 
 
-# debugging
+#### debugging
 Was able to get it working by 
 1. Rerunning the wpa supplicant command as seen below:
     reference: https://wiki.archlinux.org/title/Wpa_supplicant and https://www.baeldung.com/linux/connect-network-cli
 2. Manually assigning an ip addr based on knowledge of laptop ip addr using procedure here:
     https://wiki.archlinux.org/title/Network_configuration#IP_addresses
 
-# solution
+#### solution
 Found the root issue! The interfaces file in /etc/network was the default one from buildroot b/c the one in the rootfs overlay was named interfaces.txt. The system was dalling the buildroot file, which included no wlan setup. 
 
 So I scp'd the correct file over as below, and it worked!
@@ -184,25 +184,25 @@ TODO:
 - add aesd assignments package per a9 to build. Goal is to verify that it will run. 
 - add vim or nano 
 
-### 9/3/2026
-# RPI4
+## 9/3/2026
+### RPI4
 -Updated `interfaces` file to set a static ip addr for the rpi4 of `address 192.168.86.100`
     It assumes that the network id is `address 192.168.86.1`
 
-# Pico W
+### Pico W
 - Compiled example program picow_tcp_server.c into picow_tcp_server_poll and picow_tcp_server_background.
 - Loaded one (can't remember which) onto the pico w
 - Ran the server test with the rpi4 and pico talking to each other. Success!
 
 
-### 9/5-9/12
-# Pico W
+## 9/5-9/12
+### Pico W
 - Reviewed LIS3DH datasheet and example code. Investigated various accelerometer settings
 - Planned the interface protocol / messaging between the RPI4 and the Pico
 
 
-### 9/13-9/20
-# Pico W
+## 9/13-9/20
+### Pico W
 - Implemented LIS3DH to Pico interrupt on shock detection.
 - Reviewed in depth the lwip (Light Weight IP) library and example code for a TCP server on the Pico. Ran the examples with my laptop as the client using a python script. 
 - Began integration of the Pico TCP server code.
@@ -211,8 +211,8 @@ Issues:
 - need to pass float values to the client. This is tricky with python, but should be straightforward with a C application.
 
 
-### 9/21-9/22
-# Pico W
+## 9/21-9/22
+### Pico W
 - Continued development and first testing of the FSM using a python client script
 Issues:
 - Sampled accel values are duplicated. Need to revied settings for sample time vs loop time when captuing data. Likely that we are looping faster than the lis3dh captures data.
@@ -220,28 +220,28 @@ Issues:
 Resolution:
 - added 
 
-# Client
+### Client
 - Developed a first pass at the client script and tested locally using the Ubuntu VM as the client. 
 
 
-### 10/27/2026
-# Pico W
+## 10/27/2026
+### Pico W
 - updated pico_motion_detector (application used for sandboxing) with updated LSI3DH settings. 
 
-### 11/6/2026
+## 11/6/2026
 - Updated both Client code and FSM
 - Initial integration testing with just 1 sampled value sent from the pico
-# Client shown below
+### Client shown below
 ![alt text](client_20261106.png) 
-# Server shown below
+### Server shown below
 ![alt text](server_20261106.png)
 
-### 11/7-11/8
+## 11/7-11/8
 - Ton on work on the client. 
 - Initial integration testing with the dryer went great!
 
-### 11/9 - 11/11
-## Preparing for RPI4 build
+## 11/9 - 11/11
+### Preparing for RPI4 build
 - need to add MDN-SYSTEM package to buildroot
 - add vim or nano to buildroot
 
@@ -302,7 +302,7 @@ BR2_PACKAGE_MDN_SYSTEM=y
     Apparently if there is a compiled binary, it doesn't compile it again. 
     I was able to untrack the binary, then the build went smoothly. 
 
-### 11/11/2026 Testing new RPI4 image
+## 11/11/2026 Testing new RPI4 image
 - boots up but have to manually start aesd_client b/c i hadn't added the start/stop script to the package .mk file
 - had to restart the network. not sure why
     - the S40network file was not executable initially. not sure if this is the cause
@@ -310,32 +310,32 @@ BR2_PACKAGE_MDN_SYSTEM=y
     - is this correct?
 - aesd_client ran and looked as expected when running it manually
 
-### 11/12/2026
+## 11/12/2026
 - added start/stop script to the package .mk file
 - went into the rootfs overlay and set the S40network file to be executable.
 /home/ryan/projects/final-project-ryanchallacombe/base_external/rootfs_overlay/etc/init.d
 
-### 11/14 - 11/28/2026
-## integrated NTP with chrony
+## 11/14 - 11/28/2026
+### integrated NTP with chrony
 This was challenging. Initially it failed. Came to find out that the rpi was connected to wifi, but in the (static ip) interfaces file i had not given it a gateway, i.e. a way to reach the internet. To troubleshoot I changed to a DHCP configuration. This worked. After some research I realized that with the static configuration with a gateway, there was not a file to specify a DNS. With the DHCP configuration, it was at `/etc/resolv.conf` but that file didn't exist with the static configuration. So i copied the file from the DHCP config and put it at the same location in the rootfs overlay. 
 
-## Pico power
+### Pico power
 With the pico plugged in to a USB charger at the outlet above the dryer, I saw the pico disconnect intermittently when the dryer would shut off. I suspect some EMI was causing a blip on the pico power, causing a reset. I switched to a USB power bank with a short cable to resolve the issue. The bank requires some minimum current to stay enabled, so I installed a dummy load on the pico's Vbus. Initially it was 100 ohms, but this would still shutdown. 68 ohms worked well and appears to keep the battery bank on indefinitely. 
 
-## Client software updates
-# Debounce
+### Client software updates
+#### Debounce
 Implemented redundant checks if the data indicates that the dryer's state should changed, i.e. from off to on or on to off. The debouncing software will recheck a number of times and has to receive the same result each team in order for the app to proceed with the state change. This effectively filters out shutting of the dryer door, throwing clothes into the dryer, etc. 
 
-# Subscriber file
+#### Subscriber file
 Implemented a file to hold phone numbers to text when sending notifications. 
 
-# Timestamp
+#### Timestamp
 Implemented a timestamp to be sent with the text notifications. Integrated a timezone with buildroot config. So chrony will set the rpi time to UTC, then the timezone feature in linux adjusts the system time to local time. 
 
-# textbelt script location
+#### textbelt script location
 I implemented a default location in the code for the textbelt script. This is the location used when buildroot builds the app. It turns out that buildroot will overwrite CFLAGS, at least in my case it did. So I made the makefile for native compilation to define a different location when compiling for the native (VM) system. 
 
-## BR Config 11/28/2026
+### BR Config 11/28/2026
 This is probably the final configuration for this project. 
 ```
 ryan@Ubuntu22:~/projects/final-project-ryanchallacombe$ cat ~/projects/final-project-ryanchallacombe/base_external/configs/aesd_raspberrypi4_64_defconfig 
