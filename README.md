@@ -8,3 +8,5 @@ The repository includes documentation and code for the final project of Advanced
 [Buildroot repo (this repo)](https://github.com/cu-ecen-aeld/final-project-ryanchallacombe)
 
 [Application Code repo](https://github.com/ryanchallacombe/ecea5307-final-project)
+
+[Video Demo Wiki Page](https://github.com/cu-ecen-aeld/final-project-ryanchallacombe/wiki/Project-Video-Page)
